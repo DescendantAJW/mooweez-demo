@@ -91,8 +91,19 @@ h2{font-size:34px;font-weight:600;margin:28px 0 4px;padding-left:12px}
 .cur .ct{font-size:28px;margin:0;text-shadow:none}
 .cur .sub{font-size:22px}
 .tag{font-size:18px;font-weight:700;padding:5px 12px;border-radius:999px;border:2px solid rgba(255,255,255,.5);color:rgba(255,255,255,.8);align-self:flex-start;margin-top:auto}
+.x-code{font-size:170px;font-weight:800;letter-spacing:.08em;line-height:1;font-variant-numeric:tabular-nums}
 .btn.off{opacity:.5}
 .btn.off small{font-size:20px;margin-left:12px;padding:4px 10px;border:2px solid currentColor;border-radius:999px}
+.x-ai{font-size:18px;font-weight:800;padding:4px 12px;border-radius:999px;margin-left:14px;vertical-align:middle;background:linear-gradient(90deg,#ffd84d,#ff6fa5,#8c7bff);color:#111}
+.x-n{display:inline-block;min-width:40px;font-size:22px;font-weight:800;padding:3px 10px;margin-left:10px;border-radius:999px;background:#ff5a6e;color:#fff;text-align:center}
+.x-pk{flex:none;display:flex;flex-direction:column;gap:14px}
+.x-why{font-size:22px;color:rgba(255,255,255,.75);max-width:300px;line-height:1.3}
+.kid .x-why{font-size:28px;font-weight:700;color:#fff;max-width:400px;text-shadow:0 2px 6px rgba(0,0,0,.25)}
+.x-sheet{background:#1b2130;border-radius:32px;padding:48px 56px;width:900px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.x-sheet .row{margin-left:-12px}
+.x-rq{flex:none;width:700px;display:flex;align-items:center;gap:24px}
+.x-rq i{width:90px;height:90px;border-radius:18px;flex:none}
+.x-rq b{display:block;font-size:30px}
 </style>
 </head>
 <body>
@@ -140,6 +151,13 @@ const T = [
   { id: "copper", n: "Copper Valley", s: ["Peacock"], y: 2024, r: "TV-14", syn: "A small mining town elects its first new sheriff in thirty years, and the old one won't leave." }
 ];
 T.forEach((t, i) => t.g = GRADS[i]);
+T.push({ id: "pals", n: "Planet Pals", s: ["Disney+"], y: 2025, r: "TV-Y7", k: 1, g: ["#f7971e", "#ffd200"], syn: "Five friends from five planets share one very small spaceship." });
+/* AI Watchlists preview: fake local picks */
+const AIP = [["concierge", "Because you finished Harbor Lights"], ["desert", "Popular with parents like you"], ["iron", "New on a service you have"],
+  ["ferry", "Because you liked The Quiet Ledger"], ["copper", "Popular with parents like you"], ["ledger", "Because you favorited Harbor Lights"]];
+const AGE = { maya: 7, leo: 4 }, okFor = (k, t) => t.k && (t.r === "TV-Y" || AGE[k] >= 7);
+const REQ = [{ k: "maya", id: "star" }, { k: "maya", id: "ziggy" }, { k: "leo", id: "lantern" }];
+const asked = (k, id) => REQ.some(q => q.k === k && q.id === id);
 const byId = id => T.find(t => t.id === id);
 
 const PROFILES = [
@@ -213,7 +231,9 @@ const SCREENS = {
       <span class="pill">Time left today: 45 min</span></div>
       <div class="row" style="padding-top:16px">${btn("Switch profile 🔒", "exitkid")}</div>
       ${section(`Picked for ${kname}`, titles.map(t => card(t, "play", { noBadge: 1 })), "Ask a grown-up to pick some shows!")}
-      ${section("Keep watching", titles.filter(t => t.p).map(t => card(t, "play", { noBadge: 1, prog: 1 })), "Nothing to finish.")}`;
+      ${section("Keep watching", titles.filter(t => t.p).map(t => card(t, "play", { noBadge: 1, prog: 1 })), "Nothing to finish.")}
+      ${section("Ask a parent", T.filter(t => okFor(p.kid, t) && !state.approved[p.kid].has(t.id)).slice(0, 4).map(t =>
+        `<div class="x-pk">${card(t, "ask", { noBadge: 1 })}<p class="x-why">${asked(p.kid, t.id) ? "✓ Asked, waiting" : "✋ Ask to watch"}</p></div>`), "You have everything!")}`;
   },
 
   player: p => {
@@ -227,7 +247,10 @@ const SCREENS = {
   parent: () => {
     const cont = T.filter(t => t.p && !t.k), trend = T.filter(t => t.tr), fresh = T.filter(t => t.y === 2025 && !t.k);
     return `<div class="top"><div class="brand">Mooweez</div><div class="spacer"></div><span class="sub">Tony</span></div>
-      <div class="row">${btn("Search", "go", "search")}${btn("Watchlist", "go", "watchlist")}${btn("Favorites", "go", "favorites")}${btn("Shared", "go", "shared")}${btn("Kids Controls", "go", "controls")}${btn("Profiles", "profiles")}</div>
+      <div class="row">${btn("Search", "go", "search")}${btn("Watchlist", "go", "watchlist")}${btn("Favorites", "go", "favorites")}${btn("Shared", "go", "shared")}${btn("Kids Controls", "go", "controls")}<div class="f btn" data-a="go" data-v="approvals">Approvals<span class="x-n">${REQ.length}</span></div>${btn("Pair with phone", "pair")}${btn("Profiles", "profiles")}</div>
+      ${SYNC.length ? `<h2>Synced from your phone</h2>` + row([...SYNC.map(id => card({ id, n: PT[id] || id, g: [`hsl(${id.slice(1) * 37 % 360} 70% 55%)`, `hsl(${(id.slice(1) * 37 + 50) % 360} 60% 28%)`] }, "synced", { noBadge: 1 })), btn("↻ Refresh", "psync")]) : ""}
+      <h2>Picked for you<span class="x-ai">AI</span></h2>${row(AIP.map(([id, why]) =>
+        `<div class="x-pk">${card(byId(id), "aipick")}<p class="x-why">${state.watchlist.has(id) ? "✓ In your watchlist" : esc(why)}</p></div>`))}
       ${section("Continue watching", cont.map(t => card(t, "detail", { wide: 1, prog: 1 })))}
       ${section("Trending on your services", trend.map(t => card(t, "detail")))}
       ${section("New this week", fresh.map(t => card(t, "detail")))}
@@ -286,8 +309,72 @@ const SCREENS = {
     ${KIDS.map(k => section(`Approved for ${nameOf(k)}`,
       T.filter(t => state.approved[k].has(t.id)).map(t =>
         `<div class="f rm" data-a="remove" data-v="${k}:${t.id}" style="${grad(t)}"><div class="ct">${esc(t.n)}</div><span>✕ Remove</span></div>`),
-      "No approved titles. Approve some from a title's page.")).join("")}`
+      "No approved titles. Approve some from a title's page.")).join("")}`,
+
+  aisheet: p => {
+    const t = byId(p.id), why = AIP.find(a => a[0] === p.id)[1];
+    return `<div class="center"><div class="x-sheet"><p class="sub"><span class="x-ai" style="margin:0 10px 0 0">AI</span>${esc(why)}</p>
+      <h1>${esc(t.n)}</h1><p class="meta" style="margin:0">${t.y} · ${t.r} · ${esc(t.s.join(", "))}</p>
+      ${row([btn("+ Add to watchlist", "aiadd", t.id, "pri"), btn("Not interested", "ainot", t.id), btn("Cancel", "pdone")])}</div></div>`;
+  },
+
+  approvals: () => `<div class="top"><h1>Approvals</h1><div class="spacer"></div><span class="sub">${REQ.length} pending</span></div>
+    ${REQ.length ? REQ.map((q, i) => { const t = byId(q.id); return row([`<div class="x-rq"><i style="${grad(t)}"></i><div><b>${esc(t.n)}</b>
+      <span class="sub">${nameOf(q.k)} (${AGE[q.k]}) asked · ${t.r}</span></div></div>`, btn("Approve", "appr", i, "pri"), btn("Decline", "decl", i)]); }).join("")
+      : `<p class="empty">No requests right now.</p>`}
+    <p class="sub" style="margin:32px 12px 0;font-size:24px">Kid suggestions use only a nickname and age band. A parent always decides.</p>`,
+
+  pair: () => {
+    const s = PR.st, codeView = (c, extra) => `<p class="sub">On your phone, go to mooweeztv.com/pair and enter</p>
+      <div class="x-code">${esc(c)}</div>${extra}`;
+    return `<div class="center"><div class="brand">Mooweez</div><h1>${s === "demo" ? "Demo mode" : "Pair with phone"}</h1>
+      ${s === "loading" ? `<p class="sub">Getting a code…</p>` :
+        s === "code" ? codeView(PR.code, `<p class="sub" id="pcd">${left()}</p>`) + row([btn("New code", "pnew")]) :
+        s === "expired" ? `<p class="sub err">This code expired.</p>` + row([btn("New code", "pnew", "", "pri")]) :
+        s === "demo" ? codeView("MOOW-EEZ2", `<p class="sub">Couldn't reach the pairing service.</p>`) + row([btn("Simulate phone approval", "psim", "", "pri"), btn("New code", "pnew")]) :
+        `<p class="syn">Paired with ${esc(PR.hh)}</p>` + row([btn("Back to home", "pdone", "", "pri"), btn("↻ Refresh", "psync")])}</div>`;
+  }
 };
+
+/* ---------- Pair with phone ---------- */
+const PT = {t01:"Puddle Jumpers",t02:"Captain Crumbs and the Cookie Comet",t03:"The Moonlight Library",t04:"Robo-Ranch",t05:"Tiny Tide Pool",t06:"Sir Squeaks-a-Lot",t07:"Bubble Bus Sing-Along",t08:"Dragon Bakers",t09:"The Great Garden Race",t10:"Planet Pals",t11:"Skate Sisters",t12:"Lighthouse Kids",t13:"Mapmakers of Mistwood",t14:"Zoo After Dark",t15:"Comet Cadets",t16:"Little Chef Lab",t17:"Harbor Lights",t18:"The Quiet Ledger",t19:"Orbitfall",t20:"Second Shift",t21:"Salt & Cedar",t22:"Black Mesa Road",t23:"The Committee",t24:"Glasswing",t25:"Night Market Detectives",t26:"Deep Water Season",t27:"Velocity Club",t28:"Paper Moons",t29:"Static",t30:"Canyon Field Notes"};
+const API = "https://zrhnpmpufnitlkpgaqmb.supabase.co/functions/v1/";
+let PR = { st: "loading" }, SYNC = [], secret = null, pollT, tickT;
+const api = (fn, body, h = {}) => fetch(API + fn, body ? { method: "POST", headers: { "content-type": "application/json", ...h }, body: JSON.stringify(body) } : { headers: h })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const left = () => { const s = Math.max(0, Math.round((PR.exp - Date.now()) / 1000)); return `Code expires in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const pshow = st => { PR.st = st; if (cur.name === "pair") rerender(); };
+const pstop = () => { clearInterval(pollT); clearInterval(tickT); };
+const pfail = () => { pstop(); pshow("demo"); };
+function pstart() {
+  pstop(); secret = null; pshow("loading");
+  api("tv-pair-start", { platform: "web", device_name: "Mooweez Demo" }).then(d => {
+    secret = d.device_secret; PR.code = d.display_code; PR.raw = d.code; PR.exp = Date.parse(d.expires_at);
+    pshow("code");
+    tickT = setInterval(() => {
+      const el = document.getElementById("pcd"); if (el) el.textContent = left();
+      if (PR.exp <= Date.now()) { pstop(); pshow("expired"); }
+    }, 1000);
+    pollT = setInterval(() => api("tv-pair-poll", { code: PR.raw, device_secret: secret }).then(r => {
+      if (r.status === "expired") { pstop(); pshow("expired"); }
+      else if (r.status === "approved") { pstop(); psync(); }
+    }).catch(pfail), 5000);
+  }).catch(pfail);
+}
+function psync() {
+  if (!secret) return toast("Demo mode: phone titles are already synced");
+  api("tv-sync", null, { "x-device-secret": secret }).then(d => {
+    const ids = new Set(), walk = o => o && typeof o === "object" && Object.entries(o).forEach(([k, v]) => {
+      if (k === "title_id" && typeof v === "string") ids.add(v);
+      else if (k === "title_ids" && Array.isArray(v)) v.forEach(x => typeof x === "string" && ids.add(x));
+      else walk(v);
+    });
+    walk(d.snapshot || d);
+    SYNC = [...ids]; PR.hh = (d.snapshot && d.snapshot.household && d.snapshot.household.name) || "your household";
+    PR.st = "paired"; if (cur.name === "parent" || cur.name === "pair") rerender();
+    toast(`Synced ${SYNC.length} title${SYNC.length === 1 ? "" : "s"} from your phone`);
+  }).catch(() => { pfail(); if (cur.name !== "pair") toast("Sync failed, demo mode"); });
+}
 
 function listScreen(title, set) {
   const items = T.filter(t => set.has(t.id)).map(t => card(t, "detail"));
@@ -379,6 +466,22 @@ const ACTIONS = {
   sharing: v => { const l = SHARED_OUT.find(x => x.n === v); toast(`${l.n}: ${l.who} · ${l.perm}`); },
   curator: v => go("curator", { i: +v }),
   soon: () => toast("Curator Collections are coming soon"),
+  pair: () => { go("pair"); if (PR.st !== "paired" && PR.st !== "code") pstart(); },
+  pnew: () => pstart(),
+  psim: () => { SYNC = ["t01", "t03", "t08"]; PR.hh = "your phone (demo)"; pshow("paired"); toast("Synced 3 titles from your phone"); },
+  psync: () => psync(),
+  pdone: () => back(),
+  synced: v => toast(`${PT[v] || v} · synced from your phone`),
+  aipick: v => go("aisheet", { id: v }),
+  aiadd: v => { state.watchlist.add(v); back(); toast(`Added ${byId(v).n} to your watchlist`); },
+  ainot: v => { AIP.splice(AIP.findIndex(a => a[0] === v), 1); back(); toast("Got it, fewer like this"); },
+  ask: v => {
+    const k = cur.p.kid;
+    if (asked(k, v)) return toast("Already sent, a parent will decide");
+    REQ.push({ k, id: v }); rerender(); toast("Sent to a parent for approval");
+  },
+  appr: v => { const q = REQ.splice(+v, 1)[0]; state.approved[q.k].add(q.id); rerender(); toast(`Approved: ${byId(q.id).n} is on ${nameOf(q.k)}'s home`); },
+  decl: v => { const q = REQ.splice(+v, 1)[0]; rerender(); toast(`Declined ${byId(q.id).n} for ${nameOf(q.k)}`); },
   remove: v => {
     const [k, id] = v.split(":");
     state.approved[k].delete(id);
