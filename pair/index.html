@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mooweez · Pair your TV</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#0b0e14;--card:#161b26;--line:#273042;--ink:#f3f5f9;--mute:#9aa4b8;--accent:#ffd84d;--pink:#ff6fa5;--ok:#3ccf7a;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(120% 80% at 10% 0%,#1d2433,var(--bg) 60%);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.brand{font-size:30px;font-weight:800;background:linear-gradient(90deg,#ffd84d,#ff6fa5,#8c7bff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--accent)}
+h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:14px 0 6px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+input,select,button{font:inherit;color:inherit}input,select{background:#0f131c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+button{background:#fff;color:#111;border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer}button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button.small{padding:6px 12px;font-size:14px}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row>button{flex:0 0 auto}
+.mute{color:var(--mute);font-size:14px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.code{font:700 28px/1 ui-monospace,Menlo,monospace;letter-spacing:4px;text-transform:uppercase;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:14px;cursor:pointer;user-select:none}.chip.on{background:var(--ok);color:#06210f;border-color:var(--ok)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}
+details summary{cursor:pointer;font-weight:600;padding:4px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:999px;font-weight:600;display:none;max-width:90vw}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="row" style="justify-content:space-between"><div class="brand">Mooweez</div><div id="who" class="mute" style="text-align:right"></div></div>
+  <p class="mute">Pair a TV to your household, set up kids, approve titles and share lists. Only parents sign in. Kids are just a nickname and an age band.</p>
+
+  <section id="signin" class="hidden">
+    <h2>Sign in</h2>
+    <p class="mute">We'll email you a sign-in link. Open it on this phone or computer.</p>
+    <div class="row"><input id="email" type="email" autocomplete="email" placeholder="you@example.com"><button id="sendLink">Email me a link</button></div>
+    <div id="otpBox" class="hidden" style="margin-top:10px">
+      <p class="mute">Got a code in the email instead? Enter it here.</p>
+      <div class="row"><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Code"><button id="verifyOtp" class="ghost">Verify</button></div>
+    </div>
+  </section>
+
+  <div id="app" class="hidden">
+    <section id="hhSection">
+      <h2>Household</h2>
+      <div id="hhPick" class="row"><select id="hhSelect"></select></div>
+      <details style="margin-top:8px"><summary>Create a household</summary>
+        <div class="row"><input id="hhName" placeholder="The Smith Family" maxlength="60"><button id="hhCreate">Create</button></div></details>
+      <details><summary>Join with an invite code</summary>
+        <div class="row"><input id="hhJoinCode" placeholder="8-character code" maxlength="12"><button id="hhJoin">Join</button></div></details>
+      <details><summary>Invite another parent</summary>
+        <p class="mute">Creates a code that works once for 7 days.</p><button id="hhInvite" class="ghost small">Create invite code</button> <span id="hhInviteOut" class="code" style="font-size:20px"></span></details>
+    </section>
+
+    <section id="pairSection">
+      <h2>Pair a TV</h2>
+      <p class="mute">Enter the code shown on your TV.</p>
+      <div class="row"><input id="tvCode" class="code" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters"><button id="tvCheck" class="ghost">Check</button></div>
+      <p id="tvInfo" class="mute"></p>
+      <button id="tvApprove" disabled>Approve this TV</button>
+      <h3>Paired TVs</h3><div id="devices" class="mute">None yet.</div>
+    </section>
+
+    <section>
+      <h2>Services you subscribe to</h2>
+      <div id="services" class="chips"></div>
+    </section>
+
+    <section>
+      <h2>Kids</h2>
+      <div id="kids" class="mute">No kids yet.</div>
+      <details style="margin-top:8px"><summary>Add a kid</summary>
+        <div class="row" style="margin:6px 0"><input id="kidName" placeholder="Nickname" maxlength="20">
+          <select id="kidAge"><option>2-4</option><option selected>5-7</option><option>8-10</option><option>11-12</option><option>13-15</option><option>16-17</option></select></div>
+        <div class="row" style="margin:6px 0"><select id="kidRating"></select><input id="kidMinutes" type="number" min="0" max="1440" placeholder="Daily minutes (blank = no limit)"><input id="kidBedtime" type="time" title="Bedtime"></div>
+        <button id="kidAdd">Add kid</button></details>
+    </section>
+
+    <section>
+      <h2>Lists</h2>
+      <div id="lists" class="mute">No lists yet.</div>
+      <details style="margin-top:8px"><summary>New list</summary>
+        <div class="row"><select id="listKind"><option value="custom">Shared list</option><option value="watchlist">Watchlist</option><option value="favorites">Favorites</option></select><input id="listTitle" placeholder="Family Movie Night" maxlength="80"><button id="listCreate">Create</button></div></details>
+    </section>
+    <p class="mute" style="text-align:center"><button id="signOut" class="ghost small">Sign out</button></p>
+  </div>
+  <p class="mute" style="text-align:center">Demo titles are placeholders until a licensed catalog is connected.</p>
+</main>
+<div id="toast" class="toast"></div>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+// Publishable key: safe in a public page. Row Level Security protects the data.
+const SUPABASE_URL = "https://zrhnpmpufnitlkpgaqmb.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_VNfnCjfC9EKwfqqr7bYw_g_2RzyMJXl";
+const TITLES = [{"id":"t01","n":"Puddle Jumpers","r":"TV-Y","y":2022},{"id":"t02","n":"Captain Crumbs and the Cookie Comet","r":"G","y":2021},{"id":"t03","n":"The Moonlight Library","r":"TV-Y","y":2023},{"id":"t04","n":"Robo-Ranch","r":"TV-Y7","y":2020},{"id":"t05","n":"Tiny Tide Pool","r":"TV-G","y":2019},{"id":"t06","n":"Sir Squeaks-a-Lot","r":"TV-Y7","y":2022},{"id":"t07","n":"Bubble Bus Sing-Along","r":"TV-Y","y":2021},{"id":"t08","n":"Dragon Bakers","r":"TV-Y7","y":2023},{"id":"t09","n":"The Great Garden Race","r":"G","y":2018},{"id":"t10","n":"Planet Pals","r":"TV-Y","y":2020},{"id":"t11","n":"Skate Sisters","r":"TV-PG","y":2024},{"id":"t12","n":"Lighthouse Kids","r":"PG","y":2022},{"id":"t13","n":"Mapmakers of Mistwood","r":"TV-Y7","y":2023},{"id":"t14","n":"Zoo After Dark","r":"TV-G","y":2021},{"id":"t15","n":"Comet Cadets","r":"PG","y":2024},{"id":"t16","n":"Little Chef Lab","r":"TV-G","y":2022},{"id":"t17","n":"Harbor Lights","r":"TV-14","y":2023},{"id":"t18","n":"The Quiet Ledger","r":"TV-MA","y":2022},{"id":"t19","n":"Orbitfall","r":"PG-13","y":2024},{"id":"t20","n":"Second Shift","r":"TV-14","y":2021},{"id":"t21","n":"Salt & Cedar","r":"TV-PG","y":2020},{"id":"t22","n":"Black Mesa Road","r":"R","y":2019},{"id":"t23","n":"The Committee","r":"TV-MA","y":2023},{"id":"t24","n":"Glasswing","r":"PG-13","y":2022},{"id":"t25","n":"Night Market Detectives","r":"TV-14","y":2024},{"id":"t26","n":"Deep Water Season","r":"TV-PG","y":2021},{"id":"t27","n":"Velocity Club","r":"TV-MA","y":2023},{"id":"t28","n":"Paper Moons","r":"PG-13","y":2020},{"id":"t29","n":"Static","r":"R","y":2024},{"id":"t30","n":"Canyon Field Notes","r":"TV-G","y":2022}];
+const SERVICES = [{"id":"NETFLIX","n":"Netflix"},{"id":"DISNEY_PLUS","n":"Disney+"},{"id":"MAX","n":"Max"},{"id":"PRIME_VIDEO","n":"Prime Video"},{"id":"HULU","n":"Hulu"},{"id":"PEACOCK","n":"Peacock"},{"id":"YOUTUBE","n":"YouTube"},{"id":"PBS_KIDS","n":"PBS KIDS"}];
+const RATINGS = ["TV-Y","G","TV-G","TV-Y7","PG","TV-PG","PG-13","TV-14","R","TV-MA"];
+const PAGE_URL = location.origin + location.pathname;
+
+const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { flowType: "implicit", persistSession: true, detectSessionInUrl: true } });
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const titleName = (id) => TITLES.find((t) => t.id === id)?.n ?? id;
+const normCode = (s) => String(s || "").toUpperCase().replace(/[\s-]/g, "");
+let user = null, households = [], hh = null;
+
+function toast(msg, bad) { const t = $("toast"); t.textContent = msg; t.style.background = bad ? "#ff6b6b" : "#fff"; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = "none"), 3500); }
+async function run(fn) { try { await fn(); } catch (e) { console.error(e); toast(e.message || String(e), true); } }
+
+// Keep ?tv= and ?list= across the sign-in redirect
+const params = new URLSearchParams(location.search);
+if (params.get("tv")) localStorage.setItem("mooweez.tv", normCode(params.get("tv")));
+if (params.get("list")) localStorage.setItem("mooweez.list", params.get("list"));
+if (localStorage.getItem("mooweez.tv")) { const c = localStorage.getItem("mooweez.tv"); $("tvCode").value = c.slice(0, 4) + "-" + c.slice(4); }
+
+$("sendLink").onclick = () => run(async () => {
+  const email = $("email").value.trim(); if (!email) return toast("Enter your email", true);
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: PAGE_URL } });
+  if (error) throw error;
+  $("otpBox").classList.remove("hidden"); toast("Check your email for the sign-in link");
+});
+$("verifyOtp").onclick = () => run(async () => {
+  const { error } = await sb.auth.verifyOtp({ email: $("email").value.trim(), token: $("otp").value.trim(), type: "email" });
+  if (error) throw error;
+});
+$("signOut").onclick = () => run(async () => { await sb.auth.signOut(); });
+
+sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => onSession(session), 0); });
+
+async function onSession(session) {
+  const u = session?.user ?? null;
+  if ((u?.id ?? null) === (user?.id ?? null) && households.length) return;
+  user = u;
+  $("signin").classList.toggle("hidden", !!user); $("app").classList.toggle("hidden", !user);
+  $("who").textContent = user ? user.email : "";
+  if (!user) return;
+  if (location.hash.includes("access_token")) history.replaceState(null, "", PAGE_URL + location.search);
+  const listToken = localStorage.getItem("mooweez.list");
+  if (listToken) { localStorage.removeItem("mooweez.list"); await run(async () => { const { error } = await sb.rpc("redeem_list_invite", { p_token: listToken }); if (error) throw error; toast("List added to your account"); }); }
+  await loadHouseholds();
+  if ($("tvCode").value) checkTv();
+}
+
+async function loadHouseholds(selectId) {
+  const { data, error } = await sb.from("households").select("id,name").order("created_at");
+  if (error) throw error;
+  households = data;
+  const sel = $("hhSelect");
+  sel.innerHTML = households.map((h) => `<option value="${h.id}">${esc(h.name)}</option>`).join("") || `<option value="">No household yet: create one below</option>`;
+  const keep = selectId || localStorage.getItem("mooweez.hh");
+  if (keep && households.some((h) => h.id === keep)) sel.value = keep;
+  hh = sel.value || null;
+  if (hh) localStorage.setItem("mooweez.hh", hh);
+  if (!households.length) $("hhSection").querySelector("details").open = true;
+  await refreshAll();
+}
+$("hhSelect").onchange = () => run(async () => { hh = $("hhSelect").value; localStorage.setItem("mooweez.hh", hh); await refreshAll(); });
+$("hhCreate").onclick = () => run(async () => {
+  const name = $("hhName").value.trim(); if (!name) return toast("Name your household", true);
+  const { data, error } = await sb.rpc("create_household", { p_name: name }); if (error) throw error;
+  $("hhName").value = ""; toast("Household created"); await loadHouseholds(data);
+});
+$("hhJoin").onclick = () => run(async () => {
+  const { data, error } = await sb.rpc("redeem_household_invite", { p_code: $("hhJoinCode").value.trim() }); if (error) throw error;
+  toast("Joined household"); await loadHouseholds(data);
+});
+$("hhInvite").onclick = () => run(async () => {
+  if (!hh) return toast("Create a household first", true);
+  const { data, error } = await sb.from("household_invites").insert({ household_id: hh }).select("code").single(); if (error) throw error;
+  $("hhInviteOut").textContent = data.code;
+});
+
+// TV pairing
+async function checkTv() {
+  const code = normCode($("tvCode").value); $("tvApprove").disabled = true;
+  if (code.length !== 8) { $("tvInfo").textContent = "Codes are 8 letters and numbers."; return; }
+  const { data, error } = await sb.rpc("peek_tv_pairing", { p_code: code });
+  if (error) { $("tvInfo").textContent = error.message; return; }
+  if (!data?.length) { $("tvInfo").innerHTML = `<span class="bad">That code isn't valid or has expired. Get a new one on the TV.</span>`; return; }
+  const p = data[0];
+  const mins = Math.max(0, Math.round((new Date(p.expires_at) - Date.now()) / 60000));
+  $("tvInfo").innerHTML = `Found <b>${esc(p.device_name || "a TV")}</b> (${esc(p.platform)}), expires in ${mins} min.` + (hh ? "" : ` <span class="bad">Create a household first.</span>`);
+  $("tvApprove").disabled = !hh;
+}
+$("tvCheck").onclick = () => run(checkTv);
+$("tvCode").oninput = () => { const c = normCode($("tvCode").value).slice(0, 8); $("tvCode").value = c.length > 4 ? c.slice(0, 4) + "-" + c.slice(4) : c; if (c.length === 8) run(checkTv); };
+$("tvApprove").onclick = () => run(async () => {
+  const { error } = await sb.rpc("approve_tv_pairing", { p_code: normCode($("tvCode").value), p_household: hh }); if (error) throw error;
+  localStorage.removeItem("mooweez.tv"); $("tvApprove").disabled = true;
+  $("tvInfo").innerHTML = `<span class="ok">Approved. Your TV will finish pairing in a few seconds.</span>`; $("tvCode").value = "";
+  setTimeout(() => run(loadDevices), 6000);
+});
+
+async function refreshAll() { if (!hh) { ["devices", "kids", "lists"].forEach((i) => ($(i).textContent = "Create a household first.")); $("services").innerHTML = ""; return; } await Promise.all([loadDevices(), loadServices(), loadKids(), loadLists()]); }
+
+async function loadDevices() {
+  const { data, error } = await sb.from("tv_devices").select("id,platform,device_name,last_seen_at").eq("household_id", hh).order("created_at"); if (error) throw error;
+  $("devices").innerHTML = data.length ? data.map((d) => `<div class="item"><span>${esc(d.device_name || d.platform)} <span class="mute">${esc(d.platform)}${d.last_seen_at ? " · seen " + new Date(d.last_seen_at).toLocaleString() : ""}</span></span><button class="ghost small" data-unpair="${d.id}">Unpair</button></div>`).join("") : "None yet.";
+  $("devices").querySelectorAll("[data-unpair]").forEach((b) => (b.onclick = () => run(async () => { if (!confirm("Unpair this TV?")) return; const { error } = await sb.from("tv_devices").delete().eq("id", b.dataset.unpair); if (error) throw error; await loadDevices(); })));
+}
+
+async function loadServices() {
+  const { data, error } = await sb.from("household_services").select("service_id").eq("household_id", hh); if (error) throw error;
+  const on = new Set(data.map((r) => r.service_id));
+  $("services").innerHTML = SERVICES.map((s) => `<span class="chip ${on.has(s.id) ? "on" : ""}" data-svc="${s.id}">${esc(s.n)}</span>`).join("");
+  $("services").querySelectorAll("[data-svc]").forEach((c) => (c.onclick = () => run(async () => {
+    const id = c.dataset.svc;
+    const { error } = c.classList.contains("on") ? await sb.from("household_services").delete().eq("household_id", hh).eq("service_id", id) : await sb.from("household_services").insert({ household_id: hh, service_id: id });
+    if (error) throw error; c.classList.toggle("on");
+  })));
+}
+
+$("kidRating").innerHTML = RATINGS.map((r) => `<option ${r === "TV-Y7" ? "selected" : ""}>${r}</option>`).join("");
+$("kidAdd").onclick = () => run(async () => {
+  const nickname = $("kidName").value.trim(); if (!nickname) return toast("Add a nickname", true);
+  const mins = $("kidMinutes").value ? parseInt($("kidMinutes").value, 10) : null;
+  const { data: svc } = await sb.from("household_services").select("service_id").eq("household_id", hh);
+  const { data: kids } = await sb.from("kid_profiles").select("id").eq("household_id", hh);
+  const { error } = await sb.from("kid_profiles").insert({ household_id: hh, nickname, age_band: $("kidAge").value, max_rating: $("kidRating").value, daily_minutes: mins, bedtime: $("kidBedtime").value || null, allowed_services: (svc || []).map((s) => s.service_id), sort_order: (kids?.length || 0) + 1 });
+  if (error) throw error; $("kidName").value = ""; toast("Kid added"); await loadKids();
+});
+
+async function loadKids() {
+  const { data: kids, error } = await sb.from("kid_profiles").select("id,nickname,age_band,max_rating,daily_minutes,bedtime,allowed_services").eq("household_id", hh).order("sort_order"); if (error) throw error;
+  const ids = kids.map((k) => k.id);
+  const { data: appr } = ids.length ? await sb.from("kid_approved_titles").select("kid_id,title_id").in("kid_id", ids) : { data: [] };
+  $("kids").innerHTML = kids.length ? kids.map((k) => {
+    const mine = new Set((appr || []).filter((a) => a.kid_id === k.id).map((a) => a.title_id));
+    const maxLvl = RATINGS.indexOf(k.max_rating);
+    return `<details><summary>${esc(k.nickname)} <span class="mute">${esc(k.age_band)} · up to ${esc(k.max_rating)}${k.daily_minutes != null ? " · " + k.daily_minutes + " min/day" : ""}${k.bedtime ? " · bed " + esc(k.bedtime.slice(0, 5)) : ""} · ${mine.size} approved</span></summary>
+      <h3>Services ${esc(k.nickname)} may use</h3><div class="chips">${SERVICES.map((s) => `<span class="chip ${k.allowed_services?.includes(s.id) ? "on" : ""}" data-ksvc="${k.id}|${s.id}">${esc(s.n)}</span>`).join("")}</div>
+      <h3>Approved titles</h3><p class="mute">Tap to approve. Titles above ${esc(k.max_rating)} still won't show on the TV.</p>
+      <div class="chips">${TITLES.map((t) => `<span class="chip ${mine.has(t.id) ? "on" : ""}" data-kt="${k.id}|${t.id}" title="${esc(t.r)}" style="${RATINGS.indexOf(t.r) > maxLvl ? "opacity:.45" : ""}">${esc(t.n)} <span class="mute">${esc(t.r)}</span></span>`).join("")}</div>
+      <p><button class="ghost small" data-delkid="${k.id}">Remove ${esc(k.nickname)}</button></p></details>`;
+  }).join("") : "No kids yet.";
+  $("kids").querySelectorAll("[data-kt]").forEach((c) => (c.onclick = () => run(async () => {
+    const [kid, tid] = c.dataset.kt.split("|");
+    const { error } = c.classList.contains("on") ? await sb.from("kid_approved_titles").delete().eq("kid_id", kid).eq("title_id", tid) : await sb.from("kid_approved_titles").insert({ kid_id: kid, title_id: tid });
+    if (error) throw error; c.classList.toggle("on");
+  })));
+  $("kids").querySelectorAll("[data-ksvc]").forEach((c) => (c.onclick = () => run(async () => {
+    const [kid, sid] = c.dataset.ksvc.split("|"); const k = kids.find((x) => x.id === kid);
+    const next = c.classList.contains("on") ? k.allowed_services.filter((s) => s !== sid) : [...(k.allowed_services || []), sid];
+    const { error } = await sb.from("kid_profiles").update({ allowed_services: next }).eq("id", kid); if (error) throw error;
+    k.allowed_services = next; c.classList.toggle("on");
+  })));
+  $("kids").querySelectorAll("[data-delkid]").forEach((b) => (b.onclick = () => run(async () => { if (!confirm("Remove this kid profile?")) return; const { error } = await sb.from("kid_profiles").delete().eq("id", b.dataset.delkid); if (error) throw error; await loadKids(); })));
+}
+
+$("listCreate").onclick = () => run(async () => {
+  const kind = $("listKind").value; const title = $("listTitle").value.trim() || ({ watchlist: "Watchlist", favorites: "Favorites" }[kind] ?? "");
+  if (!title) return toast("Name the list", true);
+  // Client-generated id: no insert-returning, so RLS doesn't need to see the row mid-insert.
+  const { error } = await sb.from("lists").insert({ id: crypto.randomUUID(), household_id: hh, kind, title }); if (error) throw error;
+  $("listTitle").value = ""; toast("List created"); await loadLists();
+});
+
+async function loadLists() {
+  const { data: lists, error } = await sb.from("lists").select("id,kind,title,owner_id,household_id").order("created_at"); if (error) throw error;
+  const mine = new Set(households.map((h) => h.id));
+  // This household's lists, your private lists, and lists other families shared with you.
+  const visible = lists.filter((l) => l.household_id === hh || (!l.household_id && l.owner_id === user.id) || (l.household_id ? !mine.has(l.household_id) : l.owner_id !== user.id));
+  const ids = visible.map((l) => l.id);
+  const { data: items } = ids.length ? await sb.from("list_items").select("list_id,title_id,position").in("list_id", ids).order("position") : { data: [] };
+  $("lists").innerHTML = visible.length ? visible.map((l) => {
+    const its = (items || []).filter((i) => i.list_id === l.id);
+    const shared = l.household_id !== hh;
+    return `<details><summary>${esc(l.title)} <span class="mute">${esc(l.kind)}${shared ? " · shared with you" : ""} · ${its.length} titles</span></summary>
+      ${its.map((i) => `<div class="item"><span>${esc(titleName(i.title_id))}</span><button class="ghost small" data-rm="${l.id}|${i.title_id}">Remove</button></div>`).join("") || `<p class="mute">Empty.</p>`}
+      <div class="row" style="margin-top:6px"><select data-addsel="${l.id}">${TITLES.map((t) => `<option value="${t.id}">${esc(t.n)} (${esc(t.r)})</option>`).join("")}</select><button class="small" data-add="${l.id}">Add</button></div>
+      ${l.owner_id === user.id ? `<p class="row"><button class="ghost small" data-inv="${l.id}|0">Invite to view</button><button class="ghost small" data-inv="${l.id}|1">Invite to add</button><button class="ghost small" data-dellist="${l.id}">Delete list</button></p><p class="mute" data-invout="${l.id}" style="word-break:break-all"></p>` : ""}</details>`;
+  }).join("") : "No lists yet.";
+  const L = $("lists");
+  L.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => run(async () => {
+    const id = b.dataset.add; const tid = L.querySelector(`[data-addsel="${id}"]`).value;
+    const pos = (items || []).filter((i) => i.list_id === id).reduce((m, i) => Math.max(m, i.position), -1) + 1;
+    const { error } = await sb.from("list_items").insert({ list_id: id, title_id: tid, position: pos });
+    if (error && error.code !== "23505") throw error; await loadLists();
+  })));
+  L.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => run(async () => { const [id, tid] = b.dataset.rm.split("|"); const { error } = await sb.from("list_items").delete().eq("list_id", id).eq("title_id", tid); if (error) throw error; await loadLists(); })));
+  L.querySelectorAll("[data-dellist]").forEach((b) => (b.onclick = () => run(async () => { if (!confirm("Delete this list?")) return; const { error } = await sb.from("lists").delete().eq("id", b.dataset.dellist); if (error) throw error; await loadLists(); })));
+  L.querySelectorAll("[data-inv]").forEach((b) => (b.onclick = () => run(async () => {
+    const [id, edit] = b.dataset.inv.split("|");
+    const { data, error } = await sb.from("list_invites").insert({ list_id: id, can_edit: edit === "1" }).select("token").single(); if (error) throw error;
+    const link = `${PAGE_URL}?list=${encodeURIComponent(data.token)}`;
+    L.querySelector(`[data-invout="${id}"]`).innerHTML = `Send this link (works once, 14 days):<br><b>${esc(link)}</b>`;
+    try { await navigator.clipboard.writeText(link); toast("Invite link copied"); } catch {}
+  })));
+}
+
+const { data: { session } } = await sb.auth.getSession();
+if (!session) { $("signin").classList.remove("hidden"); }
+</script>
+</body>
+</html>
