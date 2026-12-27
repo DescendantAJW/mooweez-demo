@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mooweez TV Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:"Google Sans","Product Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:radial-gradient(120% 90% at 20% 0%,#1d2433 0%,#0b0e14 60%);overflow:hidden}
+#stage.kid{background:linear-gradient(160deg,#ffcf3f 0%,#ff7aa8 45%,#7a6bff 100%)}
+#screen{position:absolute;inset:0 0 90px 0;overflow:hidden;padding:56px 96px 40px}
+.hint{position:absolute;left:0;right:0;bottom:0;height:90px;display:flex;align-items:center;justify-content:center;font-size:26px;color:rgba(255,255,255,.6);letter-spacing:.02em}
+.kid .hint{color:rgba(255,255,255,.9);text-shadow:0 2px 6px rgba(0,0,0,.25)}
+h1{font-size:64px;font-weight:600;letter-spacing:-.01em}
+h2{font-size:34px;font-weight:600;margin:28px 0 4px;padding-left:12px}
+.kid h2{font-size:44px;text-shadow:0 3px 10px rgba(0,0,0,.2)}
+.top{display:flex;align-items:center;gap:28px}
+.brand{font-size:44px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#ffd84d,#ff6fa5,#8c7bff);-webkit-background-clip:text;background-clip:text;color:#ffd84d;-webkit-text-fill-color:transparent}
+.brand.big{font-size:120px}
+.spacer{flex:1}
+.row{display:flex;gap:32px;overflow:hidden;padding:24px 12px;scroll-padding:12px}
+.f{flex:none;cursor:pointer;outline:none;transition:transform .16s ease,box-shadow .16s ease;user-select:none}
+.f.on{transform:scale(1.08);box-shadow:0 0 0 6px #fff,0 18px 40px rgba(0,0,0,.55);z-index:2;position:relative}
+.card{width:300px;height:420px;border-radius:20px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.55));pointer-events:none}
+.card>*{position:relative;z-index:1}
+.ct{font-size:32px;font-weight:700;line-height:1.1;margin-bottom:12px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.kid .card{width:400px;height:400px;border-radius:40px}
+.kid .ct{font-size:42px}
+.wide{width:480px;height:270px}
+.prog{height:8px;border-radius:4px;background:rgba(255,255,255,.3);margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;background:#fff;border-radius:4px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{font-size:18px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.btn{font-size:30px;font-weight:600;padding:20px 36px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.btn.pri{background:#fff;color:#111}
+.btn.sel{background:#2e7d4f}
+.kid .btn{background:rgba(255,255,255,.3);font-size:32px}
+.pill{font-size:30px;font-weight:700;padding:16px 30px;border-radius:999px;background:#fff;color:#7a3cff;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.center{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.center .row{justify-content:center}
+.avatar{width:240px;text-align:center;background:none}
+.avatar .face{width:240px;height:240px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:800;margin-bottom:20px}
+.avatar.on{transform:scale(1.1);box-shadow:none}
+.avatar.on .face{box-shadow:0 0 0 8px #fff,0 18px 40px rgba(0,0,0,.55)}
+.avatar b{display:block;font-size:40px}
+.avatar small{font-size:26px;color:rgba(255,255,255,.65)}
+.dots{display:flex;gap:28px;margin:8px 0}
+.dots i{width:34px;height:34px;border-radius:50%;border:3px solid #fff}
+.dots i.full{background:#fff}
+.pad .row{padding:10px 12px;gap:24px}
+.key{width:150px;height:110px;border-radius:24px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:600}
+.sub{font-size:28px;color:rgba(255,255,255,.65)}
+.err{color:#ff8a8a;min-height:36px}
+.detail{display:flex;gap:72px;padding-top:40px}
+.detail .poster{width:440px;height:620px;border-radius:28px;flex:none;display:flex;align-items:flex-end;padding:32px;font-size:48px;font-weight:700;line-height:1.05}
+.detail .info{flex:1;min-width:0}
+.meta{font-size:30px;color:rgba(255,255,255,.7);margin:18px 0}
+.syn{font-size:32px;line-height:1.45;max-width:1050px;color:rgba(255,255,255,.88);margin:24px 0}
+.detail .badge{font-size:22px;padding:8px 16px}
+.detail .row{flex-wrap:wrap;padding:24px 12px 12px;margin-left:-12px;gap:24px}
+.empty{font-size:30px;color:rgba(255,255,255,.55);padding:20px 12px}
+.rm{width:300px;height:200px;border-radius:20px;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
+.rm .ct{font-size:28px}
+.rm span{font-size:22px;font-weight:700;background:rgba(0,0,0,.45);padding:6px 14px;border-radius:999px;align-self:flex-start}
+#overlay{position:absolute;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;flex-direction:column;gap:36px;font-size:48px;font-weight:600;z-index:5}
+.spin{width:90px;height:90px;border:8px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.player{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:96px}
+.player .ttl{font-size:64px;font-weight:700;margin-bottom:12px}
+.player .bar{height:14px;border-radius:7px;background:rgba(255,255,255,.25);margin-top:40px;overflow:hidden}
+.player .bar i{display:block;height:100%;background:#fff;transition:width .3s linear}
+#toast{position:absolute;left:50%;bottom:130px;transform:translateX(-50%) translateY(30px);opacity:0;background:#fff;color:#111;font-size:30px;font-weight:600;padding:22px 40px;border-radius:999px;transition:.25s;z-index:6;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.query{font-size:44px;font-weight:600;margin:24px 12px 8px;padding:18px 28px;border-radius:18px;background:rgba(255,255,255,.08);min-height:88px;display:flex;align-items:center}
+.query .caret{width:3px;height:48px;background:#fff;margin-left:4px;animation:blink 1s steps(1) infinite}
+.query .ph{color:rgba(255,255,255,.4)}
+@keyframes blink{50%{opacity:0}}
+.kb .row{padding:7px 12px;gap:14px}
+.skey{width:96px;height:72px;border-radius:16px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:600}
+.skey.w{width:320px;font-size:28px}
+.lt{width:520px;height:240px;border-radius:24px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#2a3550,#161c2b)}
+.lt .ct{font-size:34px}
+.lt .sub{font-size:24px}
+.addw{width:300px;font-size:22px;padding:16px 10px;text-align:center}
+.cur{width:380px;height:300px;border-radius:24px;border:3px dashed rgba(255,255,255,.4);padding:26px;display:flex;flex-direction:column;gap:14px;background:rgba(255,255,255,.04)}
+.cur .sil{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
+.cur .sil::before{content:"";position:absolute;left:28px;top:16px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.45)}
+.cur .sil::after{content:"";position:absolute;left:14px;top:50px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.45)}
+.cur .ct{font-size:28px;margin:0;text-shadow:none}
+.cur .sub{font-size:22px}
+.tag{font-size:18px;font-weight:700;padding:5px 12px;border-radius:999px;border:2px solid rgba(255,255,255,.5);color:rgba(255,255,255,.8);align-self:flex-start;margin-top:auto}
+.btn.off{opacity:.5}
+.btn.off small{font-size:20px;margin-left:12px;padding:4px 10px;border:2px solid currentColor;border-radius:999px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="screen"></div>
+  <div id="overlay"><div class="spin"></div><div id="ovtext"></div></div>
+  <div id="toast"></div>
+  <div class="hint">Arrows to move · Enter to select · Esc to go back</div>
+</div>
+<script>
+/* ---------- Data ---------- */
+const SVC = {
+  "Netflix": ["#E50914", "#fff"], "Disney+": ["#113CCF", "#fff"], "Max": ["#5A2DFF", "#fff"],
+  "Prime Video": ["#00A8E1", "#002"], "Hulu": ["#1CE783", "#022"], "PBS Kids": ["#2BB24C", "#fff"],
+  "Peacock": ["#FFC700", "#111"]
+};
+const GRADS = [
+  ["#ff9a8b", "#ff6a88"], ["#6a11cb", "#2575fc"], ["#f6d365", "#fda085"], ["#43e97b", "#38f9d7"],
+  ["#fa709a", "#fee140"], ["#30cfd0", "#330867"], ["#a18cd1", "#fbc2eb"], ["#5ee7df", "#b490ca"],
+  ["#f093fb", "#f5576c"], ["#4facfe", "#00f2fe"], ["#0f2027", "#2c5364"], ["#3a1c71", "#d76d77"],
+  ["#134e5e", "#71b280"], ["#232526", "#414345"], ["#1d4350", "#a43931"], ["#41295a", "#2f0743"],
+  ["#283c86", "#45a247"], ["#373b44", "#4286f4"], ["#0b486b", "#f56217"], ["#614385", "#516395"]
+];
+// k: kids title · p: progress % · tr: trending
+const T = [
+  { id: "pip", n: "Pip and the Cloud Garden", s: ["PBS Kids"], y: 2024, r: "TV-Y", k: 1, p: 40, syn: "Pip the sparrow tends a garden in the clouds, growing rainbows, puddles and a very shy thunderstorm." },
+  { id: "rocket", n: "Rocket Raccoons", s: ["Disney+"], y: 2025, r: "TV-Y7", k: 1, p: 65, syn: "Three raccoon siblings build a rocket from backyard junk and visit a new planet every episode." },
+  { id: "lantern", n: "The Lantern Library", s: ["Netflix"], y: 2023, r: "TV-Y", k: 1, syn: "Every book in the Lantern Library glows at night, and each one opens a door to its story." },
+  { id: "ocean", n: "Ocean Explorers Club", s: ["Disney+", "Hulu"], y: 2024, r: "TV-Y", k: 1, p: 20, syn: "A submarine crew of curious kids meets octopuses, whales and the creatures of the deep." },
+  { id: "dino", n: "Dino Dance Party", s: ["Prime Video"], y: 2025, r: "TV-Y", k: 1, syn: "The dinosaurs of Stompville settle every argument the only way they know: a dance-off." },
+  { id: "moon", n: "Moonbeam Bakery", s: ["Netflix"], y: 2022, r: "TV-Y", k: 1, p: 80, syn: "Luna bakes treats for the night creatures, from star cookies to cloud pies." },
+  { id: "trucks", n: "Tiny Trucks", s: ["PBS Kids"], y: 2023, r: "TV-Y", k: 1, p: 30, syn: "Small trucks, big jobs: the Tiny Trucks crew builds a whole town one block at a time." },
+  { id: "star", n: "Starlight Sleepytime", s: ["Max"], y: 2024, r: "TV-Y", k: 1, syn: "Gentle bedtime stories under the stars, with a sleepy owl who narrates each one." },
+  { id: "ziggy", n: "Ziggy's Zoo", s: ["Hulu"], y: 2025, r: "TV-Y7", k: 1, syn: "Ziggy the zebra runs the zoo when the keepers go home, and the animals have opinions." },
+  { id: "bubble", n: "Bubble Bay", s: ["Prime Video"], y: 2024, r: "TV-Y", k: 1, p: 55, syn: "In Bubble Bay everything floats, including the school bus and the mayor's hat." },
+  { id: "harbor", n: "Harbor Lights", s: ["Max"], y: 2025, r: "TV-MA", p: 72, tr: 1, syn: "A harbor master in a fading fishing town uncovers a smuggling ring run by people she grew up with." },
+  { id: "ledger", n: "The Quiet Ledger", s: ["Netflix"], y: 2024, r: "TV-14", p: 35, tr: 1, syn: "A forensic accountant follows one missing payment into the heart of a family-owned bank." },
+  { id: "ridge", n: "Ridgeline", s: ["Prime Video"], y: 2025, r: "TV-14", tr: 1, syn: "Rangers in a remote mountain park face wildfire season and a disappearance nobody reported." },
+  { id: "concierge", n: "Midnight Concierge", s: ["Hulu"], y: 2023, r: "TV-MA", p: 50, syn: "The night concierge of a grand hotel solves guests' problems, some of them crimes." },
+  { id: "salt", n: "Saltwater Kings", s: ["Netflix", "Max"], y: 2025, r: "TV-MA", tr: 1, syn: "Two rival oyster dynasties go to war over the last clean bay on the coast." },
+  { id: "desert", n: "Desert Code", s: ["Max"], y: 2024, r: "TV-14", tr: 1, syn: "A cryptographer is pulled out of retirement to decode signals coming from an abandoned base." },
+  { id: "iron", n: "Iron Orchard", s: ["Prime Video"], y: 2025, r: "TV-MA", syn: "A family's apple orchard sits on land a mining company will do anything to own." },
+  { id: "ferry", n: "The Last Ferry", s: ["Hulu"], y: 2022, r: "PG-13", p: 15, syn: "Strangers on the final crossing of a retiring island ferry discover what connects them." },
+  { id: "north", n: "Northbound", s: ["Netflix"], y: 2025, r: "TV-14", tr: 1, syn: "A long-haul trucker and her estranged son drive the Alaska Highway in winter." },
+  { id: "copper", n: "Copper Valley", s: ["Peacock"], y: 2024, r: "TV-14", syn: "A small mining town elects its first new sheriff in thirty years, and the old one won't leave." }
+];
+T.forEach((t, i) => t.g = GRADS[i]);
+const byId = id => T.find(t => t.id === id);
+
+const PROFILES = [
+  { id: "tony", n: "Tony", sub: "Parent", c: ["#4facfe", "#2b3a8f"] },
+  { id: "maya", n: "Maya", sub: "Kid, 7", c: ["#ff9a8b", "#ff6a88"] },
+  { id: "leo", n: "Leo", sub: "Kid, 4", c: ["#43e97b", "#1fa36b"] }
+];
+const KIDS = ["maya", "leo"];
+const PIN = "1234";
+const state = {
+  approved: {
+    maya: new Set(["pip", "rocket", "lantern", "ocean", "dino", "moon", "trucks"]),
+    leo: new Set(["pip", "trucks", "bubble", "dino"])
+  },
+  watchlist: new Set(["ridge", "salt", "north"]),
+  favorites: new Set(["harbor", "ledger"])
+};
+const nameOf = id => PROFILES.find(p => p.id === id).n;
+const SHARED_IN = [
+  { id: "jo", n: "Grandma Jo's Holiday Classics", by: "Grandma Jo", ids: ["pip", "lantern", "moon", "star"] },
+  { id: "nguyen", n: "Nguyen Family Movie Night", by: "the Nguyen family", ids: ["rocket", "ferry", "north"] }
+];
+const SHARED_OUT = [
+  { n: "Tony's Watchlist", who: "Sarah, Grandma Jo", perm: "Can view" },
+  { n: "Tony's Favorites", who: "Sarah", perm: "Can add" }
+];
+const CURATORS = [
+  ["Family Movie Night Picks", "Featured parent curator"],
+  ["Faith & Family Favorites", "Christian content curator"],
+  ["Little Ones, Big Values", "Family influencer"],
+  ["Sunday Afternoon Classics", "Faith-based curator"]
+];
+const KB = [[..."ABCDEFGHI"], [..."JKLMNOPQR"], [..."STUVWXYZ"], ["Space", "Delete"]];
+
+/* ---------- Markup helpers ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const grad = t => `background:linear-gradient(145deg,${t.g[0]},${t.g[1]})`;
+const badge = s => `<span class="badge" style="background:${SVC[s][0]};color:${SVC[s][1]}">${esc(s)}</span>`;
+const prog = p => p ? `<div class="prog"><i style="width:${p}%"></i></div>` : "";
+const card = (t, act, opts = {}) =>
+  `<div class="f card${opts.wide ? " wide" : ""}" data-a="${act}" data-v="${t.id}" style="${grad(t)}">
+    <div class="ct">${esc(t.n)}</div>${opts.noBadge ? "" : `<div class="badges">${t.s.map(badge).join("")}</div>`}${opts.prog ? prog(t.p) : ""}</div>`;
+const btn = (label, act, v = "", cls = "") => `<div class="f btn ${cls}" data-a="${act}" data-v="${v}">${esc(label)}</div>`;
+const row = items => items.length ? `<div class="row">${items.join("")}</div>` : "";
+const section = (title, items, empty) => `<h2>${esc(title)}</h2>` + (items.length ? row(items) : `<p class="empty">${esc(empty || "Nothing here yet.")}</p>`);
+const chunk = (a, n) => a.reduce((o, x, i) => (i % n ? o[o.length - 1].push(x) : o.push([x]), o), []);
+
+/* ---------- Screens (data-driven: each returns markup; .row > .f become the focus grid) ---------- */
+const SCREENS = {
+  profiles: () => `<div class="center">
+    <div class="brand big">Mooweez</div><h1>Who's watching?</h1>
+    ${row(PROFILES.map(p => `<div class="f avatar" data-a="profile" data-v="${p.id}">
+      <div class="face" style="background:linear-gradient(145deg,${p.c[0]},${p.c[1]})">${p.n[0]}</div>
+      <b>${p.n}</b><small>${p.sub}</small></div>`))}</div>`,
+
+  pin: p => {
+    const keys = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["⌫", "0", "OK"]];
+    const title = p.leaving ? `Enter Tony's PIN to leave ${nameOf(p.leaving)}'s profile` : "Enter PIN for Tony";
+    return `<div class="center"><div class="brand">Mooweez</div><h1>${esc(title)}</h1>
+      <div class="dots">${[0, 1, 2, 3].map(i => `<i class="${i < p.pin.length ? "full" : ""}"></i>`).join("")}</div>
+      <p class="sub err">${esc(p.err || "")}</p>
+      <div class="pad">${keys.map(r => row(r.map(k => `<div class="f key" data-a="key" data-v="${k}">${k}</div>`))).join("")}</div>
+      <p class="sub">Demo PIN: 1234</p></div>`;
+  },
+
+  kid: p => {
+    const titles = T.filter(t => state.approved[p.kid].has(t.id));
+    const kname = nameOf(p.kid);
+    return `<div class="top"><div class="brand" style="background:#fff;-webkit-background-clip:text;background-clip:text">Mooweez</div>
+      <h1 style="font-size:52px">Hi ${kname}!</h1><div class="spacer"></div>
+      <span class="pill">Time left today: 45 min</span></div>
+      <div class="row" style="padding-top:16px">${btn("Switch profile 🔒", "exitkid")}</div>
+      ${section(`Picked for ${kname}`, titles.map(t => card(t, "play", { noBadge: 1 })), "Ask a grown-up to pick some shows!")}
+      ${section("Keep watching", titles.filter(t => t.p).map(t => card(t, "play", { noBadge: 1, prog: 1 })), "Nothing to finish.")}`;
+  },
+
+  player: p => {
+    const t = byId(p.id);
+    return `<div class="player" style="${grad(t)}"><div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.75))"></div>
+      <div style="position:relative"><div class="badges" style="margin-bottom:20px">${badge(t.s[0])}</div>
+      <div class="ttl">${esc(t.n)}</div><div class="sub">Season 1 · Episode 3 · Playing on ${esc(t.s[0])}</div>
+      <div class="bar"><i id="pbar" style="width:${t.p || 0}%"></i></div></div></div>`;
+  },
+
+  parent: () => {
+    const cont = T.filter(t => t.p && !t.k), trend = T.filter(t => t.tr), fresh = T.filter(t => t.y === 2025 && !t.k);
+    return `<div class="top"><div class="brand">Mooweez</div><div class="spacer"></div><span class="sub">Tony</span></div>
+      <div class="row">${btn("Search", "go", "search")}${btn("Watchlist", "go", "watchlist")}${btn("Favorites", "go", "favorites")}${btn("Shared", "go", "shared")}${btn("Kids Controls", "go", "controls")}${btn("Profiles", "profiles")}</div>
+      ${section("Continue watching", cont.map(t => card(t, "detail", { wide: 1, prog: 1 })))}
+      ${section("Trending on your services", trend.map(t => card(t, "detail")))}
+      ${section("New this week", fresh.map(t => card(t, "detail")))}
+      ${section("For the kids", T.filter(t => t.k).map(t => card(t, "detail")))}
+      ${section("Curator Collections · Coming soon", CURATORS.map(([n, who], i) =>
+        `<div class="f cur" data-a="curator" data-v="${i}"><div class="sil"></div><div class="ct">${esc(n)}</div>
+          <div class="sub">${esc(who)}</div><span class="tag">Partner slot</span></div>`))}`;
+  },
+
+  search: p => {
+    const q = p.q || "", hits = T.filter(t => t.n.toLowerCase().includes(q.toLowerCase().trim()));
+    return `<h1>Search</h1>
+      <div class="query">${q ? esc(q) : `<span class="ph">Type a title</span>`}<i class="caret"></i></div>
+      <div class="kb">${KB.map(r => row(r.map(k => `<div class="f skey${k.length > 1 ? " w" : ""}" data-a="type" data-v="${k}">${k}</div>`))).join("")}</div>
+      ${section(q ? `${hits.length} result${hits.length === 1 ? "" : "s"} for “${q}”` : "All titles", hits.map(t => card(t, "detail", { wide: 1 })), "No titles match. Try fewer letters.")}`;
+  },
+
+  shared: () => `<div class="top"><h1>Shared lists</h1></div>
+    ${section("Shared with you", SHARED_IN.map(l => `<div class="f lt" data-a="slist" data-v="${l.id}">
+      <div class="ct">${esc(l.n)}</div><div class="sub">From ${esc(l.by)} · ${l.ids.length} titles</div></div>`))}
+    ${section("You're sharing", SHARED_OUT.map(l => `<div class="f lt" data-a="sharing" data-v="${esc(l.n)}">
+      <div class="ct">${esc(l.n)}</div><div class="sub">${esc(l.who)} · ${esc(l.perm)}</div></div>`))}`,
+
+  slist: p => {
+    const l = SHARED_IN.find(x => x.id === p.id), ts = l.ids.map(byId);
+    return `<div class="top"><h1>${esc(l.n)}</h1><div class="spacer"></div><span class="sub">Shared by ${esc(l.by)}</span></div>
+      ${row(ts.map(t => card(t, "detail")))}
+      ${row(ts.map(t => state.watchlist.has(t.id) ? btn("✓ In my watchlist", "addwl", t.id, "addw sel") : btn("+ Add to my watchlist", "addwl", t.id, "addw")))}`;
+  },
+
+  curator: p => {
+    const [n, who] = CURATORS[p.i];
+    return `<div class="center" style="align-items:flex-start;max-width:1300px">
+      <span class="tag" style="margin:0">Curator Collections · Coming soon</span>
+      <h1>${esc(n)}</h1><p class="meta" style="margin:0">${esc(who)} · Partner slot</p>
+      <p class="syn">Curator Collections are hand-picked lists from trusted family and faith-focused creators. Parents can preview a collection and approve it for their kids in one step.</p>
+      <div class="row" style="margin-left:-12px">${["Preview collection", "Approve all for Maya/Leo"].map(l =>
+        `<div class="f btn off" data-a="soon" data-v="">${esc(l)}<small>Coming soon</small></div>`).join("")}</div></div>`;
+  },
+
+  detail: p => {
+    const t = byId(p.id), on = (set, l1, l2) => set.has(t.id) ? [l2, "sel"] : [l1, ""];
+    const wl = on(state.watchlist, "+ Watchlist", "✓ In Watchlist"), fav = on(state.favorites, "♥ Favorite", "♥ Favorited");
+    const ap = KIDS.map(k => on(state.approved[k], `Approve for ${nameOf(k)}`, `✓ Approved for ${nameOf(k)}`));
+    return `<div class="detail"><div class="poster" style="${grad(t)}">${esc(t.n)}</div><div class="info">
+      <h1>${esc(t.n)}</h1><p class="meta">${t.y} · ${t.r}${t.k ? " · Kids" : ""}</p>
+      <div class="badges">${t.s.map(badge).join("")}</div><p class="syn">${esc(t.syn)}</p>
+      ${row([btn("▶ Play", "play", t.id, "pri"), btn(wl[0], "toggle", "watchlist", wl[1]), btn(fav[0], "toggle", "favorites", fav[1]),
+        ...KIDS.map((k, i) => btn(ap[i][0], "toggle", k, ap[i][1]))])}</div></div>`;
+  },
+
+  watchlist: () => listScreen("Watchlist", state.watchlist),
+  favorites: () => listScreen("Favorites", state.favorites),
+
+  controls: () => `<div class="top"><h1>Kids Controls</h1><div class="spacer"></div><span class="sub">Enter on a title to remove it</span></div>
+    ${KIDS.map(k => section(`Approved for ${nameOf(k)}`,
+      T.filter(t => state.approved[k].has(t.id)).map(t =>
+        `<div class="f rm" data-a="remove" data-v="${k}:${t.id}" style="${grad(t)}"><div class="ct">${esc(t.n)}</div><span>✕ Remove</span></div>`),
+      "No approved titles. Approve some from a title's page.")).join("")}`
+};
+
+function listScreen(title, set) {
+  const items = T.filter(t => set.has(t.id)).map(t => card(t, "detail"));
+  return `<div class="top"><h1>${title}</h1><div class="spacer"></div><span class="sub">${items.length} titles</span></div>
+    <div class="row">${btn("Share list", "share", "", "pri")}</div>
+    ${items.length ? chunk(items, 5).map(row).join("") : `<p class="empty">Nothing saved yet.</p>`}`;
+}
+
+/* ---------- Navigation ---------- */
+const screenEl = document.getElementById("screen"), stage = document.getElementById("stage");
+let cur = { name: "profiles", p: {}, f: [0, 0] }, stack = [], rows = [], timers = [];
+
+function render() {
+  timers.forEach(clearTimeout); timers.forEach(clearInterval); timers = [];
+  hideOverlay();
+  screenEl.innerHTML = SCREENS[cur.name](cur.p);
+  stage.classList.toggle("kid", !!cur.p.kidTheme || cur.name === "kid");
+  rows = [...screenEl.querySelectorAll(".row")].map(r => [...r.querySelectorAll(".f")]).filter(r => r.length);
+  focus(cur.f[0], cur.f[1], true);
+  if (cur.name === "player") startPlayer();
+}
+function go(name, p = {}) { stack.push(cur); cur = { name, p, f: [0, 0] }; render(); }
+function replace(name, p = {}) { cur = { name, p, f: [0, 0] }; render(); }
+function back() {
+  if (cur.name === "kid") return go("pin", { pin: "", leaving: cur.p.kid, kidTheme: 1 });
+  if (!stack.length) return;
+  cur = stack.pop(); render();
+}
+function focus(r, c, instant) {
+  if (!rows.length) return;
+  r = Math.max(0, Math.min(rows.length - 1, r));
+  c = Math.max(0, Math.min(rows[r].length - 1, c));
+  screenEl.querySelectorAll(".f.on").forEach(e => e.classList.remove("on"));
+  const el = rows[r][c];
+  el.classList.add("on");
+  cur.f = [r, c];
+  const rowEl = el.closest(".row");
+  const left = el.offsetLeft - rowEl.offsetLeft;
+  if (left < rowEl.scrollLeft + 12) rowEl.scrollLeft = left - 12;
+  else if (left + el.offsetWidth > rowEl.scrollLeft + rowEl.clientWidth - 24) rowEl.scrollLeft = left + el.offsetWidth - rowEl.clientWidth + 24;
+  const top = rowEl.offsetTop - screenEl.offsetTop;
+  if (top < screenEl.scrollTop) screenEl.scrollTop = Math.max(0, top - 70);
+  else if (top + rowEl.offsetHeight > screenEl.scrollTop + screenEl.clientHeight) screenEl.scrollTop = top + rowEl.offsetHeight - screenEl.clientHeight + 20;
+  if (r === 0 && instant) screenEl.scrollTop = 0;
+}
+function rerender() { const f = cur.f; render(); focus(f[0], f[1]); }
+
+/* ---------- Actions ---------- */
+const ACTIONS = {
+  profile: v => v === "tony" ? go("pin", { pin: "" }) : go("kid", { kid: v }),
+  key: v => {
+    const p = cur.p;
+    if (v === "⌫") p.pin = p.pin.slice(0, -1);
+    else if (v !== "OK" && p.pin.length < 4) p.pin += v;
+    p.err = "";
+    if (p.pin.length === 4 || v === "OK") {
+      if (p.pin === PIN) {
+        if (p.leaving) { stack = []; return replace("profiles"); }
+        return replace("parent");
+      }
+      p.pin = ""; p.err = "Wrong PIN, try again";
+    }
+    rerender();
+  },
+  exitkid: () => back(),
+  play: v => go("player", { id: v, kidTheme: cur.name === "kid" }),
+  detail: v => go("detail", { id: v }),
+  go: v => go(v),
+  profiles: () => { stack = []; replace("profiles"); },
+  toggle: v => {
+    const set = KIDS.includes(v) ? state.approved[v] : state[v], id = cur.p.id;
+    set.has(id) ? set.delete(id) : set.add(id);
+    rerender();
+    if (KIDS.includes(v)) toast(set.has(id) ? `Now on ${nameOf(v)}'s home` : `Removed from ${nameOf(v)}'s home`);
+  },
+  share: () => toast("Shared with Sarah and Grandma Jo"),
+  type: v => {
+    const q = cur.p.q || "";
+    cur.p.q = v === "Delete" ? q.slice(0, -1) : v === "Space" ? (q && !q.endsWith(" ") ? q + " " : q) : (q + v.toLowerCase()).slice(0, 30);
+    rerender();
+  },
+  slist: v => go("slist", { id: v }),
+  addwl: v => {
+    const had = state.watchlist.has(v);
+    state.watchlist.add(v);
+    rerender();
+    toast(had ? `${byId(v).n} is already in your watchlist` : `Added ${byId(v).n} to your watchlist`);
+  },
+  sharing: v => { const l = SHARED_OUT.find(x => x.n === v); toast(`${l.n}: ${l.who} · ${l.perm}`); },
+  curator: v => go("curator", { i: +v }),
+  soon: () => toast("Curator Collections are coming soon"),
+  remove: v => {
+    const [k, id] = v.split(":");
+    state.approved[k].delete(id);
+    toast(`${byId(id).n} removed for ${nameOf(k)}`);
+    rerender();
+  }
+};
+function activate(el) { const fn = ACTIONS[el.dataset.a]; if (fn) fn(el.dataset.v); }
+
+/* ---------- Player, overlay, toast ---------- */
+const overlay = document.getElementById("overlay");
+function hideOverlay() { overlay.style.display = "none"; }
+function startPlayer() {
+  const t = byId(cur.p.id);
+  document.getElementById("ovtext").textContent = `Opening in ${t.s[0]}…`;
+  overlay.style.display = "flex";
+  timers.push(setTimeout(() => {
+    hideOverlay();
+    let w = t.p || 0;
+    const bar = document.getElementById("pbar");
+    timers.push(setInterval(() => { w = w >= 100 ? 0 : w + 0.5; bar.style.width = w + "%"; }, 300));
+  }, 1500));
+}
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+}
+
+/* ---------- Input ---------- */
+document.addEventListener("keydown", e => {
+  const [r, c] = cur.f;
+  const k = e.key;
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Backspace", " "].includes(k)) e.preventDefault();
+  if (k === "ArrowUp") focus(r - 1, c);
+  else if (k === "ArrowDown") focus(r + 1, c);
+  else if (k === "ArrowLeft") focus(r, c - 1);
+  else if (k === "ArrowRight") focus(r, c + 1);
+  else if (k === "Enter" || k === " ") { const el = rows[r] && rows[r][c]; if (el) activate(el); }
+  else if (cur.name === "pin" && /^[0-9]$/.test(k)) ACTIONS.key(k);
+  else if (k === "Backspace" && cur.name === "pin" && cur.p.pin) ACTIONS.key("⌫");
+  else if (cur.name === "search" && /^[a-z]$/i.test(k) && !e.metaKey && !e.ctrlKey) ACTIONS.type(k.toUpperCase());
+  else if (k === "Backspace" && cur.name === "search" && cur.p.q) ACTIONS.type("Delete");
+  else if (k === "Escape" || k === "Backspace") back();
+});
+screenEl.addEventListener("click", e => {
+  const el = e.target.closest(".f");
+  if (!el) return;
+  rows.forEach((rw, ri) => { const ci = rw.indexOf(el); if (ci > -1) focus(ri, ci); });
+  activate(el);
+});
+
+/* ---------- Fit the 16:9 stage to the window ---------- */
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener("resize", fit);
+fit();
+render();
+</script>
+</body>
+</html>
